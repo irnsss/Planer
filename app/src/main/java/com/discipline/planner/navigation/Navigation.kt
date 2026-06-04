@@ -99,6 +99,8 @@ fun DisciplinePlannerApp(
             bottomBar = {
                 when {
                     current == Routes.Workspace || current == null -> Unit
+                    current == Routes.Settings -> Unit
+                    current == Routes.SettingsNotifications -> Unit
                     current == Routes.FinanceAddOperation -> Unit
                     current in financeTabs.map { it.route } -> FinanceBottomNavigation(nav)
                     else -> DisciplineBottomNavigation(nav)
