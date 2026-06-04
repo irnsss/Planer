@@ -63,6 +63,7 @@ object Routes {
     const val AddHabit = "add_habit"
     const val AddGoal = "add_goal"
     const val Settings = "settings"
+    const val SettingsNotifications = "settings/notifications"
 }
 
 private data class Tab(val route: String, val label: String, val icon: String)
@@ -120,6 +121,7 @@ fun DisciplinePlannerApp(
                 composable(Routes.FinanceAccounts) { FinanceAccountsScreen() }
                 composable(Routes.EveningReview) { EveningReviewScreen() }
                 composable(Routes.Settings) { SettingsScreen(nav, onRequestNotificationPermission) }
+                composable(Routes.SettingsNotifications) { SettingsScreen(nav, onRequestNotificationPermission, initialTab = "notifications") }
                 composable(Routes.AddTask) { TaskEditorScreen(nav = nav) }
                 composable(
                     "add_task_goal/{goalId}",

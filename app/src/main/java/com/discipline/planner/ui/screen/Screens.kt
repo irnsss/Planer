@@ -1,5 +1,9 @@
 package com.discipline.planner.ui.screen
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -24,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -36,6 +41,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -59,6 +65,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.discipline.planner.data.entity.FinanceAccountEntity
@@ -357,14 +367,9 @@ fun TodayScreen(
                         Text("☰", color = Color(0xFFF3FFF7), fontSize = 24.sp, fontWeight = FontWeight.Bold)
                     }
                     Text("Планер дисциплины", color = Color(0xFFF3FFF7), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    TodayBellIcon(
+                        TodayBellIcon(
                         color = Color(0xFFF3FFF7),
-                        onClick = {
-                            onRequestNotificationPermission()
-                            nav.navigate(Routes.Settings) {
-                                launchSingleTop = true
-                            }
-                        }
+                        onClick = { nav.navigate(Routes.SettingsNotifications) { launchSingleTop = true } }
                     )
                 }
                 Spacer(Modifier.height(30.dp))
@@ -1406,7 +1411,7 @@ fun FinanceOverviewScreen(nav: NavHostController, vm: FinanceViewModel = viewMod
                                 launchSingleTop = true
                             }
                         },
-                        onNotifications = { nav.navigate(Routes.Settings) { launchSingleTop = true } }
+                        onNotifications = { nav.navigate(Routes.SettingsNotifications) { launchSingleTop = true } }
                     )
                 }
                 item {
@@ -2946,14 +2951,27 @@ private fun FinanceGoalCard(title: String, current: Long, target: Long) {
 fun SettingsScreen(
     nav: NavHostController,
     onRequestNotificationPermission: () -> Unit = {},
+    initialTab: String = "general",
     vm: SettingsViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val settings by vm.settings.collectAsState()
+    var selectedTab by remember(initialTab) { mutableStateOf(initialTab) }
+    var notificationsGranted by remember { mutableStateOf(areNotificationsAllowed(context)) }
     val versionName = remember {
         runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
         }.getOrDefault("1.0")
+    }
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                notificationsGranted = areNotificationsAllowed(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     ScreenList("") {
         item {
@@ -2982,35 +3000,96 @@ fun SettingsScreen(
             }
         }
         item {
-            SectionTitle("Тема")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AssistChip(onClick = vm::setDark, label = { Text("Тёмная") })
-                AssistChip(onClick = vm::setLight, label = { Text("Светлая") })
-                AssistChip(onClick = vm::setSystem, label = { Text("Системная") })
-            }
-            SettingToggle("Напоминания задач", settings.taskReminders, vm::setTaskReminders)
-            SettingToggle("Напоминания привычек", settings.habitReminders, vm::setHabitReminders)
-            SettingToggle("Утренний план", settings.morningPlan, vm::setMorningPlan)
-            SettingToggle("Вечерний отчёт", settings.eveningReview, vm::setEveningReview)
-            CompactActionButton("Разрешить уведомления", onRequestNotificationPermission, Modifier.fillMaxWidth())
-            Text("Утренний план: ${settings.morningPlanTime}")
-            Text("Вечерний отчёт: ${settings.eveningReviewTime}")
+            SettingsTabs(selected = selectedTab, onSelect = { selectedTab = it })
         }
-        item {
-            SectionTitle("О приложении")
-            Card(
-                Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SettingsInfoRow("Версия приложения", versionName)
-                    SettingsInfoRow("Техническая поддержка", "planer.team@mail.ru")
+        if (selectedTab == "general") {
+            item {
+                SectionTitle("Тема")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AssistChip(onClick = vm::setDark, label = { Text("Тёмная") })
+                    AssistChip(onClick = vm::setLight, label = { Text("Светлая") })
+                    AssistChip(onClick = vm::setSystem, label = { Text("Системная") })
                 }
+            }
+            item {
+                SectionTitle("О приложении")
+                Card(
+                    Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SettingsInfoRow("Версия приложения", versionName)
+                        SettingsInfoRow("Техническая поддержка", "planer.team@mail.ru")
+                    }
+                }
+            }
+        } else {
+            item {
+                SectionTitle("Уведомления")
+                NotificationPermissionButton(
+                    granted = notificationsGranted,
+                    onRequest = {
+                        onRequestNotificationPermission()
+                        notificationsGranted = areNotificationsAllowed(context)
+                    }
+                )
+                SettingToggle("Напоминания задач", settings.taskReminders, vm::setTaskReminders)
+                SettingToggle("Напоминания привычек", settings.habitReminders, vm::setHabitReminders)
+                SettingToggle("Утренний план", settings.morningPlan, vm::setMorningPlan)
+                SettingToggle("Вечерний отчёт", settings.eveningReview, vm::setEveningReview)
+                Text("Утренний план: ${settings.morningPlanTime}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Вечерний отчёт: ${settings.eveningReviewTime}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
+}
+
+@Composable
+private fun SettingsTabs(selected: String, onSelect: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsTabChip("Общие", selected == "general", Modifier.weight(1f)) { onSelect("general") }
+        SettingsTabChip("Уведомления", selected == "notifications", Modifier.weight(1f)) { onSelect("notifications") }
+    }
+}
+
+@Composable
+private fun SettingsTabChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.height(42.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    ) {
+        Text(text, maxLines = 1, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun NotificationPermissionButton(granted: Boolean, onRequest: () -> Unit) {
+    Button(
+        onClick = onRequest,
+        enabled = !granted,
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    ) {
+        Text(if (granted) "Уведомления разрешены" else "Разрешить уведомления", fontWeight = FontWeight.Bold)
+    }
+}
+
+private fun areNotificationsAllowed(context: Context): Boolean {
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 }
 
 @Composable
