@@ -3022,6 +3022,12 @@ fun SettingsScreen(
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SettingsInfoRow("Версия приложения", versionName)
                         SettingsInfoRow("Техническая поддержка", "planer.team@mail.ru")
+                        Text(
+                            "Разработчик открыт к предложениям: если у вас есть идеи, замечания или пожелания по улучшению приложения, напишите на почту поддержки.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp
+                        )
                     }
                 }
             }
