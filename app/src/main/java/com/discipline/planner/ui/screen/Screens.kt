@@ -472,7 +472,58 @@ private fun TodayMetricCard(value: String, label: String, icon: String, accent: 
                 Modifier.size(24.dp).clip(RoundedCornerShape(100.dp)).background(accent.copy(alpha = 0.11f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(icon, color = accent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                TodayMetricIcon(icon = icon, color = accent)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayMetricIcon(icon: String, color: Color) {
+    Canvas(Modifier.size(14.dp)) {
+        val stroke = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
+        when (icon) {
+            "✓" -> {
+                drawLine(
+                    color,
+                    start = androidx.compose.ui.geometry.Offset(size.width * 0.22f, size.height * 0.54f),
+                    end = androidx.compose.ui.geometry.Offset(size.width * 0.43f, size.height * 0.74f),
+                    strokeWidth = 1.8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color,
+                    start = androidx.compose.ui.geometry.Offset(size.width * 0.43f, size.height * 0.74f),
+                    end = androidx.compose.ui.geometry.Offset(size.width * 0.80f, size.height * 0.28f),
+                    strokeWidth = 1.8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+            "◷" -> {
+                drawCircle(color, radius = size.minDimension * 0.38f, style = stroke)
+                drawLine(
+                    color,
+                    start = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.50f),
+                    end = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.28f),
+                    strokeWidth = 1.8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+                drawLine(
+                    color,
+                    start = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.50f),
+                    end = androidx.compose.ui.geometry.Offset(size.width * 0.68f, size.height * 0.60f),
+                    strokeWidth = 1.8.dp.toPx(),
+                    cap = StrokeCap.Round
+                )
+            }
+            else -> {
+                val path = Path().apply {
+                    moveTo(size.width * 0.56f, size.height * 0.12f)
+                    lineTo(size.width * 0.34f, size.height * 0.56f)
+                    lineTo(size.width * 0.55f, size.height * 0.56f)
+                    lineTo(size.width * 0.42f, size.height * 0.88f)
+                }
+                drawPath(path, color = color, style = stroke)
             }
         }
     }
