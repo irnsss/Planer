@@ -25,4 +25,7 @@ interface HabitCompletionDao {
 
     @Query("SELECT status FROM habit_completions WHERE habitId = :habitId AND date = :date LIMIT 1")
     suspend fun statusForDate(habitId: Long, date: LocalDate): HabitStatus?
+
+    @Query("SELECT date FROM habit_completions WHERE habitId = :habitId AND status = 'COMPLETED' AND date < :date ORDER BY date DESC LIMIT 1")
+    suspend fun lastCompletedDateBefore(habitId: Long, date: LocalDate): LocalDate?
 }

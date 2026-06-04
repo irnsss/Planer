@@ -17,11 +17,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationHelper.createChannels(this)
+        setContent {
+            DisciplinePlannerApp(onRequestNotificationPermission = ::requestNotificationPermission)
+        }
+    }
+
+    private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        setContent {
-            DisciplinePlannerApp()
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.discipline.planner.data.converters
 
 import androidx.room.TypeConverter
+import com.discipline.planner.data.entity.FinanceType
 import com.discipline.planner.data.entity.HabitStatus
 import com.discipline.planner.data.entity.ItemStatus
 import com.discipline.planner.data.entity.Priority
@@ -21,4 +22,6 @@ class DateTimeConverters {
     @TypeConverter fun toItemStatus(value: String): ItemStatus = ItemStatus.valueOf(value)
     @TypeConverter fun fromHabitStatus(value: HabitStatus): String = value.name
     @TypeConverter fun toHabitStatus(value: String): HabitStatus = HabitStatus.valueOf(value)
+    @TypeConverter fun fromFinanceType(value: FinanceType): String = value.name
+    @TypeConverter fun toFinanceType(value: String): FinanceType = FinanceType.valueOf(value)
 }

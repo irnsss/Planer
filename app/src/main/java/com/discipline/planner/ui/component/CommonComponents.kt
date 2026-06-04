@@ -38,10 +38,10 @@ import com.discipline.planner.ui.theme.success
 fun SectionTitle(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(top = 20.dp, bottom = 6.dp)
+        modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
     )
 }
 
@@ -49,13 +49,13 @@ fun SectionTitle(text: String) {
 fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(
                 value,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -66,15 +66,15 @@ fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun DisciplineScore(score: Int, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.size(176.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(176.dp)) {
-            val stroke = Stroke(width = 14.dp.toPx(), cap = StrokeCap.Round)
+    Box(modifier = modifier.size(142.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(142.dp)) {
+            val stroke = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round)
             drawArc(color = androidx.compose.ui.graphics.Color(0xFF1C2A20), -90f, 360f, false, style = stroke)
             drawArc(color = androidx.compose.ui.graphics.Color(0xFF53D769), -90f, 360f * score.coerceIn(0, 100) / 100f, false, style = stroke)
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$score%", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text("индекс", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("$score%", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("Индекс", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -138,11 +138,11 @@ fun WeeklyBarChart(values: List<Int>, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .height(156.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .height(112.dp)
+            .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 14.dp, vertical = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {
         values.take(7).forEachIndexed { index, value ->
@@ -150,13 +150,13 @@ fun WeeklyBarChart(values: List<Int>, modifier: Modifier = Modifier) {
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height((16 + value.coerceIn(0, 100) * 0.9f).dp)
+                        .height((12 + value.coerceIn(0, 100) * 0.6f).dp)
                         .background(
                             if (value > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(10.dp)
+                            RoundedCornerShape(8.dp)
                         )
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(labels.getOrElse(index) { "" }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -180,7 +180,7 @@ fun Tag(text: String, emphasized: Boolean = false, danger: Boolean = false, modi
         modifier = modifier
             .clip(RoundedCornerShape(100.dp))
             .background(bg)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = 8.dp, vertical = 4.dp),
         color = fg,
         style = MaterialTheme.typography.labelMedium,
         maxLines = 1,
@@ -194,7 +194,7 @@ fun StreakBadge(value: Int, label: String) {
         modifier = Modifier
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value.toString(), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 18.sp)

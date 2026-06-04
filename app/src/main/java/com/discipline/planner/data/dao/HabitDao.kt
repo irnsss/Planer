@@ -31,4 +31,7 @@ interface HabitDao {
 
     @Query("UPDATE habits SET currentStreak = :currentStreak, bestStreak = :bestStreak WHERE id = :id")
     suspend fun updateStreak(id: Long, currentStreak: Int, bestStreak: Int)
+
+    @Query("UPDATE habits SET isActive = :isActive WHERE id = :id")
+    suspend fun updateActive(id: Long, isActive: Boolean)
 }

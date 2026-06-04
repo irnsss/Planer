@@ -29,6 +29,7 @@ data class HabitEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val title: String,
     val description: String = "",
+    val icon: String = "📘",
     val daysOfWeek: String = "1,2,3,4,5,6,7",
     val reminderTime: LocalTime? = null,
     val currentStreak: Int = 0,
@@ -89,4 +90,36 @@ data class DailyReviewEntity(
     val reasonText: String,
     val tomorrowText: String,
     val comment: String
+)
+
+@Entity(tableName = "finance_transactions", indices = [Index("date"), Index("type"), Index("accountId")])
+data class FinanceTransactionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val amount: Long,
+    val type: FinanceType,
+    val category: String = "Общее",
+    val icon: String = "💳",
+    val accountId: Long? = null,
+    val date: LocalDate = LocalDate.now(),
+    val createdAt: LocalDateTime = LocalDateTime.now()
+)
+
+@Entity(tableName = "finance_goals")
+data class FinanceGoalEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val currentAmount: Long = 0,
+    val targetAmount: Long,
+    val icon: String = "🏛",
+    val createdAt: LocalDateTime = LocalDateTime.now()
+)
+
+@Entity(tableName = "finance_accounts")
+data class FinanceAccountEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val amount: Long = 0,
+    val icon: String = "🏛",
+    val createdAt: LocalDateTime = LocalDateTime.now()
 )

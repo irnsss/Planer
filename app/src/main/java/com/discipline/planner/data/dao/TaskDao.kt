@@ -44,6 +44,6 @@ interface TaskDao {
     @Query("UPDATE tasks SET status = :status, updatedAt = :updatedAt WHERE id = :id")
     suspend fun updateStatus(id: Long, status: ItemStatus, updatedAt: LocalDateTime = LocalDateTime.now())
 
-    @Query("UPDATE tasks SET date = :date, status = 'MOVED', updatedAt = :updatedAt WHERE id = :id")
+    @Query("UPDATE tasks SET date = :date, status = 'PLANNED', updatedAt = :updatedAt WHERE id = :id")
     suspend fun moveToDate(id: Long, date: LocalDate, updatedAt: LocalDateTime = LocalDateTime.now())
 }

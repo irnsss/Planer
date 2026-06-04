@@ -1,6 +1,7 @@
 package com.discipline.planner.data.converters
 
 import com.discipline.planner.data.entity.HabitStatus
+import com.discipline.planner.data.entity.FinanceType
 import com.discipline.planner.data.entity.ItemStatus
 import com.discipline.planner.data.entity.Priority
 import org.junit.Assert.assertEquals
@@ -47,5 +48,7 @@ class DateTimeConvertersTest {
         assertEquals(ItemStatus.COMPLETED, converters.toItemStatus("COMPLETED"))
         assertEquals("FAILED", converters.fromHabitStatus(HabitStatus.FAILED))
         assertEquals(HabitStatus.FAILED, converters.toHabitStatus("FAILED"))
+        assertEquals("INCOME", converters.fromFinanceType(FinanceType.INCOME))
+        assertEquals(FinanceType.INCOME, converters.toFinanceType("INCOME"))
     }
 }
