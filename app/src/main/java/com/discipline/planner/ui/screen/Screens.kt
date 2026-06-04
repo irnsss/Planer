@@ -2948,7 +2948,13 @@ fun SettingsScreen(
     onRequestNotificationPermission: () -> Unit = {},
     vm: SettingsViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val settings by vm.settings.collectAsState()
+    val versionName = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0"
+        }.getOrDefault("1.0")
+    }
     ScreenList("") {
         item {
             Row(
@@ -2990,6 +2996,28 @@ fun SettingsScreen(
             Text("Утренний план: ${settings.morningPlanTime}")
             Text("Вечерний отчёт: ${settings.eveningReviewTime}")
         }
+        item {
+            SectionTitle("О приложении")
+            Card(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SettingsInfoRow("Версия приложения", versionName)
+                    SettingsInfoRow("Техническая поддержка", "planer.team@mail.ru")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsInfoRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
     }
 }
 
